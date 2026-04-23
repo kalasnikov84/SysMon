@@ -1,0 +1,15 @@
+[Unit]
+Description=SysMon Metrics Collector
+After=network.target
+
+[Service]
+Type=simple
+User=sysmon
+WorkingDirectory=/opt/sysmon
+Environment=PYTHONPATH=/opt/sysmon
+ExecStart=/opt/sysmon/venv/bin/python -m src.collector
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

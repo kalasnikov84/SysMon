@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  sysmon:
+    build: .
+    container_name: sysmon
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - SYSMON_COLLECTION_INTERVAL=10
+      - SYSMON_CPU_THRESHOLD=80
+      - SYSMON_RAM_THRESHOLD=85
+      - SYSMON_DISK_THRESHOLD=90
+      - SYSMON_LANGUAGE=en
+      - SYSMON_TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
+      - SYSMON_TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID:-}
+    volumes:
+      - sysmon_data:/opt/sysmon
+    networks:
+      - sysmon_net
+
+  collector:
+    build: .
+    container_name: sysmon-collector
+    restart: unless-stopped
+    command: python -m src.collector
+    environment:
+      - SYSMON_COLLECTION_INTERVAL=10
+      - SYSMON_CPU_THRESHOLD=80
+      - SYSMON_RAM_THRESHOLD=85
+      - SYSMON_DISK_THRESHOLD=90
+      - SYSMON_LANGUAGE=en
+      - SYSMON_TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
+      - SYSMON_TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID:-}
+    volumes:
+      - sysmon_data:/opt/sysmon
+    networks:
+      - sysmon_net
+
+volumes:
+  sysmon_data:
+
+networks:
+  sysmon_net:

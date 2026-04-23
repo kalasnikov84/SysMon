@@ -1,0 +1,15 @@
+[Unit]
+Description=SysMon Server Monitoring Service
+After=network.target
+
+[Service]
+Type=simple
+User=sysmon
+WorkingDirectory=/opt/sysmon
+Environment=PYTHONPATH=/opt/sysmon
+ExecStart=/opt/sysmon/venv/bin/python -m uvicorn src.main:app --host 0.0.0.0 --port 8000
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
